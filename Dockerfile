@@ -19,7 +19,8 @@ RUN apk -U add --no-cache git bash curl && \
     cd tailscale && mkdir binout
 
 ### Build containerboot, tailscale cli, and tailscaled
-RUN GOOS=${TARGETOS} GOARCH=${TARGETARCH} ./tool/go build -o ./binout -trimpath -ldflags "-w -s" . ./cmd/tailscale ./cmd/tailscaled ./cmd/containerboot 
+RUN cd tailscale && \
+    GOOS=${TARGETOS} GOARCH=${TARGETARCH} ./tool/go build -o ./binout -trimpath -ldflags "-w -s" . ./cmd/tailscale ./cmd/tailscaled ./cmd/containerboot 
 
 ### Prepare dnsproxy build: clone repo
 RUN cd /build && \
@@ -27,7 +28,8 @@ RUN cd /build && \
     cd dnsproxy && mkdir binout
 
 ### Build dnsproxy using tailscale's go library
-RUN GOOS=${TARGETOS} GOARCH=${TARGETARCH} ../tailscale/tool/go build -o ./binout -trimpath -ldflags "-w -s" .
+RUN cd dnsproxy && \
+    GOOS=${TARGETOS} GOARCH=${TARGETARCH} ../tailscale/tool/go build -o ./binout -trimpath -ldflags "-w -s" .
 
 ## Runtime container
 FROM alpine:${ALPINE_VERSION}
