@@ -45,6 +45,15 @@ fi
 echo "Starting tailscale"
 /usr/local/bin/containerboot &
 
+# dnsproxy stuff
+if [ "${TSWG_DNSPROXY_ENABLED}" == "true" ]; then
+    
+    echo "dnsproxy is set to enable"
+    echo "Starting dnsproxy server"
+    sleep ${TSWG_DNSPROXY_TIMEIN:-3}
+    /usr/local/bin/dnsproxy ${TSWG_DNSPROXY_FLAGS} &
+fi
+
 # Sockd stuff
 if [ "${TSWG_SOCKD_ENABLED}" == "true" ]; then
     

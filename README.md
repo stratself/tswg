@@ -15,7 +15,7 @@ Tested working on rootless Podman. Please open issues to correct any footguns yo
 
 ## Howto
 
-1. Fetch a WireGuard file from your VPN provider and format it to look like `./example.wg0.conf`. The main tweak is to remove the DNS field and add `PersistentKeepalive` to a low value.
+1. Fetch a WireGuard file from your VPN provider and format it to look like the `./example.wg0.conf` file. The main tweak is to remove the DNS field and add `PersistentKeepalive` to a low value.
 
 2. Configure `docker-compose.yml` to your own tastes and bring it up. Most of the explanations and config values are commented in there.
 
@@ -28,6 +28,19 @@ Specific env vars for this image:
 | `TSWG_WGCONF`,`WG_CONFIG`              | `none`     | Path to your WireGuard config file                                                                                                                                             |
 | `TSWG_HOLEPUNCH_ENDPOINTS`,`HOLEPUNCH_ENDPOINTS`    | `none`     | (Optional) Custom endpoints in `IPv4:Port` format that bypass the WireGuard tunnel. Useful for connecting to your own Headscale. |
 
+
+### dnsproxy
+
+A [dnsproxy] server can be brought up, as to forward DNS queries to the upstream VPN. It has the following env vars:
+
+| Name                    | Default | Description                                                                     |
+| ----------------------- | ------- | ------------------------------------------------------------------------------- |
+| `TSWG_DNSPROXY_ENABLED` |         | Set to `true` to enable dnsproxy                                                |
+| `TSWG_DNSPROXY_FLAGS`   |         | (Required) [CLI flags][dnsproxy-help] to start dnsproxy, e.g. `-u 10.2.0.1`     |
+| `TSWG_DNSPROXY_TIMEIN`  | `3`     | Seconds to wait (since executing containerboot) until starting the socks daemon |
+
+[dnsproxy]: https://github.com/adguard-team/dnsproxy/
+[dnsproxy-help]: https://github.com/AdguardTeam/dnsproxy#usage
 
 ### SOCKS5 proxy
 
@@ -44,12 +57,14 @@ The default `sockd.conf` file is at `/etc/sockd.conf` and will get copied to `/t
 
 ### Miscellaneous
 
-Other Tailscale [env vars for Docker](https://tailscale.com/kb/1282/docker) should also work. Some are changed from [Tailscale defaults](https://tailscale.com/kb/1282/docker) to support kernespace networking:
+Other Tailscale [env vars for Docker](https://tailscale.com/kb/1282/docker) should also work. Some are changed from [Tailscale defaults][tailscale-docker] has been changed to default to kernespace networking:
 
 | Name                     | Default    | Description                 |
 | ------------------------ | ---------- | --------------------------- |
 | `TS_USERSPACE`           | `false`    | Changed to false by default |
 | `TS_DEBUG_FIREWALL_MODE` | `nftables` | Force use of new nftables instead of auto mode   |
+
+[tailscale-docker]: https://tailscale.com/kb/1282/docker
 
 ## Image tags
 

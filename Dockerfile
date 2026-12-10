@@ -3,7 +3,7 @@
 # Thank you!
 
 # Global arguments
-ARG ALPINE_VERSION=3.25
+ARG ALPINE_VERSION=3.25 DNSPROXY_VERSION=v0.87.1
 
 ## Build container
 FROM --platform=${BUILDPLATFORM} alpine:${ALPINE_VERSION} AS builder
@@ -15,11 +15,19 @@ WORKDIR /build
 
 ### Prepare build: install dependencies
 RUN apk -U add --no-cache git bash curl && \
-    git clone --depth=1 --branch ${TAILSCALE_VERSION} https://github.com/tailscale/tailscale . && \
-    mkdir binout
+    git clone --depth=1 --branch ${TAILSCALE_VERSION} https://github.com/tailscale/tailscale tailscale && \
+    cd tailscale && mkdir binout
 
 ### Build containerboot, tailscale cli, and tailscaled
-RUN GOOS=${TARGETOS} GOARCH=${TARGETARCH} ./tool/go build -o ./binout . ./cmd/tailscale ./cmd/tailscaled ./cmd/containerboot 
+RUN GOOS=${TARGETOS} GOARCH=${TARGETARCH} ./tool/go build -o ./binout -trimpath -ldflags "-w -s" . ./cmd/tailscale ./cmd/tailscaled ./cmd/containerboot 
+
+### Prepare dnsproxy build: clone repo
+RUN cd /build && \
+    git clone --depth=1 --branch ${DNSPROXY_VERSION} https://github.com/AdguardTeam/dnsproxy && \
+    cd dnsproxy && mkdir binout
+
+### Build dnsproxy using tailscale's go library
+RUN GOOS=${TARGETOS} GOARCH=${TARGETARCH} ../tailscale/tool/go build -o ./binout -trimpath -ldflags "-w -s" .
 
 ## Runtime container
 FROM alpine:${ALPINE_VERSION}
@@ -28,7 +36,8 @@ FROM alpine:${ALPINE_VERSION}
 RUN apk add --no-cache wireguard-tools nftables dante-server
 
 ### Copy files
-COPY --from=builder /build/binout/* /usr/local/bin/
+COPY --from=builder /build/tailscale/binout/* /usr/local/bin/
+COPY --from=builder /build/dnsproxy/binout/* /usr/local/bin/
 COPY --chmod=755 ./wg-quick /usr/bin/wg-quick
 COPY --chmod=755 init.sh /init.sh
 COPY sockd.conf /etc/sockd.conf
