@@ -3,13 +3,13 @@
 # Thank you!
 
 # Global arguments
-ARG ALPINE_VERSION=3.24
+ARG ALPINE_VERSION=3.25
 
 ## Build container
 FROM --platform=${BUILDPLATFORM} alpine:${ALPINE_VERSION} AS builder
 
 ### Build argument(s)
-ARG TARGETOS TARGETARCH TAILSCALE_VERSION=v1.104.7
+ARG TARGETOS TARGETARCH TAILSCALE_VERSION=v1.106.4
 
 ### Only include these featuretags 
 ### - https://github.com/tailscale/tailscale/blob/main/feature/featuretags/featuretags.go
