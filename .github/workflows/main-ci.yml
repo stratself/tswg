@@ -39,6 +39,9 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v4
+
       - name: Buildah build image (amd64)
         id: build-image-amd64
         uses: redhat-actions/buildah-build@v3
