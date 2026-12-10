@@ -9,27 +9,31 @@ ARG ALPINE_VERSION=3.25 DNSPROXY_VERSION=v0.87.1
 FROM --platform=${BUILDPLATFORM} alpine:${ALPINE_VERSION} AS builder
 
 ### Build argument(s)
-ARG TARGETOS TARGETARCH TAILSCALE_VERSION=v1.106.4
+ARG TARGETOS TARGETARCH
+ARG TAILSCALE_VERSION=v1.106.4
+ARG DNSPROXY_VERSION=v0.87.1
 
 WORKDIR /build
+WORKDIR /build/tailscale
 
 ### Prepare build: install dependencies
 RUN apk -U add --no-cache git bash curl && \
-    git clone --depth=1 --branch ${TAILSCALE_VERSION} https://github.com/tailscale/tailscale tailscale && \
-    cd tailscale && mkdir binout
+    git clone --depth=1 --branch ${TAILSCALE_VERSION} https://github.com/tailscale/tailscale . && \
+    mkdir binout
 
 ### Build containerboot, tailscale cli, and tailscaled
-RUN cd tailscale && \
-    GOOS=${TARGETOS} GOARCH=${TARGETARCH} ./tool/go build -o ./binout -trimpath -ldflags "-w -s" . ./cmd/tailscale ./cmd/tailscaled ./cmd/containerboot 
+RUN GOOS=${TARGETOS} GOARCH=${TARGETARCH} ./tool/go build \
+    -o ./binout -trimpath -ldflags "-w -s" \
+    . ./cmd/tailscale ./cmd/tailscaled ./cmd/containerboot 
 
+WORKDIR /build/dnsproxy
 ### Prepare dnsproxy build: clone repo
-RUN cd /build && \
-    git clone --depth=1 --branch ${DNSPROXY_VERSION} https://github.com/AdguardTeam/dnsproxy && \
-    cd dnsproxy && mkdir binout
+RUN git clone --depth=1 --branch ${DNSPROXY_VERSION} https://github.com/AdguardTeam/dnsproxy . && \
+    mkdir binout
 
 ### Build dnsproxy using tailscale's go library
-RUN cd dnsproxy && \
-    GOOS=${TARGETOS} GOARCH=${TARGETARCH} ../tailscale/tool/go build -o ./binout -trimpath -ldflags "-w -s" .
+RUN GOOS=${TARGETOS} GOARCH=${TARGETARCH} /build/tailscale/tool/go build \
+    -o ./binout -trimpath -ldflags "-w -s" .
 
 ## Runtime container
 FROM alpine:${ALPINE_VERSION}
