@@ -15,7 +15,7 @@ ARG DNSPROXY_VERSION=v0.87.1
 
 ### Only include these featuretags 
 ### - https://github.com/tailscale/tailscale/blob/main/feature/featuretags/featuretags.go
-ARG FEATURETAGS="acme,advertiseexitnode,advertiseroutes,cli,clientmetrics,dns,gro,hujsonconf,ipnbus,lazywg,linkspeed,listenrawdisco,netstack,osrouter,serve,tailnetlock,unixsocketidentity"
+ARG FEATURETAGS="acme,advertiseexitnode,advertiseroutes,cli,clientmetrics,dns,gro,hujsonconf,ipnbus,lazywg,linkspeed,listenrawdisco,netstack,osrouter,outboundproxy,serve,tailnetlock,unixsocketidentity"
 
 WORKDIR /build/
 WORKDIR /build/tailscale
